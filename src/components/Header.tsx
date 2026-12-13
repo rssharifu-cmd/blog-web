@@ -13,6 +13,7 @@ export default function Header({ currentPath, navigate, darkMode, setDarkMode, o
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const links = [
+    { name: 'Home', path: '/' },
     { name: 'About', path: '/#about' },
     { name: 'Services', path: '/#services' },
     { name: 'Work', path: '/#work' },
