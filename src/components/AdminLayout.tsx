@@ -342,6 +342,58 @@ export default function AdminLayout({ navigate, categories, tags, onRefreshData 
     }
   };
 
+  const [newDemoTitle, setNewDemoTitle] = useState('');
+  const [newDemoCategory, setNewDemoCategory] = useState('Restaurant & Café');
+  const [newDemoUrl, setNewDemoUrl] = useState('');
+  const [newDemoDescription, setNewDemoDescription] = useState('');
+  const [demoActionMsg, setDemoActionMsg] = useState<string | null>(null);
+
+  const handleAddDemoSite = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!siteSettings || !newDemoTitle.trim() || !newDemoUrl.trim()) return;
+
+    const normalizedUrl = newDemoUrl.trim().startsWith('http')
+      ? newDemoUrl.trim()
+      : `https://${newDemoUrl.trim()}`;
+
+    const newEntry = {
+      id: typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
+      title: newDemoTitle.trim(),
+      category: newDemoCategory.trim() || 'Live Demo',
+      url: normalizedUrl,
+      description: newDemoDescription.trim()
+    };
+
+    const updatedSettings = {
+      ...siteSettings,
+      demoSites: [...(siteSettings.demoSites || []), newEntry]
+    };
+
+    setSiteSettings(updatedSettings);
+    const saved = await saveSettings(updatedSettings);
+    if (saved) {
+      setNewDemoTitle('');
+      setNewDemoUrl('');
+      setNewDemoDescription('');
+      setDemoActionMsg('Demo website added and published to homepage!');
+      setTimeout(() => setDemoActionMsg(null), 3500);
+      onRefreshData();
+    }
+  };
+
+  const handleRemoveDemoSite = async (id: string) => {
+    if (!siteSettings) return;
+    const updatedSettings = {
+      ...siteSettings,
+      demoSites: (siteSettings.demoSites || []).filter((item) => item.id !== id)
+    };
+    setSiteSettings(updatedSettings);
+    await saveSettings(updatedSettings);
+    setDemoActionMsg('Demo website removed.');
+    setTimeout(() => setDemoActionMsg(null), 3000);
+    onRefreshData();
+  };
+
   // Save Settings
   const handleSaveSettings = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -1112,6 +1164,118 @@ export default function AdminLayout({ navigate, categories, tags, onRefreshData 
                             </div>
                           </div>
                         ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* 4.2. VERCEL DEMO WEBSITES MANAGER */}
+                <div className="p-6 rounded-2xl bg-white dark:bg-zinc-900 border border-gray-100 dark:border-zinc-800 shadow-xs space-y-5">
+                  <div>
+                    <h2 className="font-display font-bold text-xl text-gray-900 dark:text-white tracking-tight">
+                      Vercel Demo Websites (Homepage Showcase)
+                    </h2>
+                    <p className="text-xs text-gray-500 dark:text-gray-400">
+                      Add your deployed Vercel demo links here so clients can view your live portfolio directly on the homepage.
+                    </p>
+                  </div>
+
+                  <form onSubmit={handleAddDemoSite} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-1.5">
+                        Demo Title *
+                      </label>
+                      <input
+                        type="text"
+                        value={newDemoTitle}
+                        onChange={(e) => setNewDemoTitle(e.target.value)}
+                        placeholder="e.g. Al-Noor Grill & Cafe Demo"
+                        required
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 text-gray-900 dark:text-white text-sm focus:outline-hidden focus:ring-1 focus:ring-gold-500"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-1.5">
+                        Category / Niche
+                      </label>
+                      <input
+                        type="text"
+                        value={newDemoCategory}
+                        onChange={(e) => setNewDemoCategory(e.target.value)}
+                        placeholder="e.g. Restaurant & Café"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 text-gray-900 dark:text-white text-sm focus:outline-hidden focus:ring-1 focus:ring-gold-500"
+                      />
+                    </div>
+                    <div className="sm:col-span-2">
+                      <label className="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-1.5">
+                        Vercel Live URL *
+                      </label>
+                      <input
+                        type="url"
+                        value={newDemoUrl}
+                        onChange={(e) => setNewDemoUrl(e.target.value)}
+                        placeholder="https://your-demo-project.vercel.app"
+                        required
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 text-gray-900 dark:text-white text-sm focus:outline-hidden focus:ring-1 focus:ring-gold-500"
+                      />
+                    </div>
+                    <div className="sm:col-span-2">
+                      <label className="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-1.5">
+                        Short Description (Optional)
+                      </label>
+                      <input
+                        type="text"
+                        value={newDemoDescription}
+                        onChange={(e) => setNewDemoDescription(e.target.value)}
+                        placeholder="Bilingual Arabic/English menu, table booking, and WhatsApp order flow."
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 text-gray-900 dark:text-white text-sm focus:outline-hidden focus:ring-1 focus:ring-gold-500"
+                      />
+                    </div>
+                    <div className="sm:col-span-2">
+                      <button
+                        type="submit"
+                        className="px-5 py-2.5 rounded-xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 font-semibold text-xs uppercase tracking-wider transition-colors cursor-pointer inline-flex items-center gap-1.5"
+                      >
+                        <Plus className="h-4 w-4" /> Add Demo Website
+                      </button>
+                    </div>
+                  </form>
+
+                  {demoActionMsg && (
+                    <div className="flex items-center gap-2 p-3 rounded-xl border border-emerald-500/20 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs">
+                      <CheckCircle2 className="h-4 w-4 shrink-0" />
+                      <span>{demoActionMsg}</span>
+                    </div>
+                  )}
+
+                  {(siteSettings.demoSites || []).length > 0 && (
+                    <div className="divide-y divide-gray-100 dark:divide-zinc-800 border border-gray-100 dark:border-zinc-800 rounded-xl overflow-hidden">
+                      {(siteSettings.demoSites || []).map((demo) => (
+                        <div key={demo.id} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-zinc-50/50 dark:bg-zinc-950/50">
+                          <div className="space-y-0.5">
+                            <div className="flex items-center gap-2">
+                              <span className="font-semibold text-sm text-gray-900 dark:text-white">{demo.title}</span>
+                              <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-gold-500/10 text-gold-600 dark:text-gold-400">
+                                {demo.category}
+                              </span>
+                            </div>
+                            <a
+                              href={demo.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-xs text-blue-600 dark:text-blue-400 hover:underline inline-flex items-center gap-1 break-all"
+                            >
+                              {demo.url} <ExternalLink className="h-3 w-3 shrink-0" />
+                            </a>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveDemoSite(demo.id)}
+                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-rose-600/10 hover:bg-rose-600 text-rose-600 hover:text-white text-xs font-semibold transition-colors cursor-pointer self-start sm:self-auto"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" /> Remove
+                          </button>
+                        </div>
+                      ))}
                     </div>
                   )}
                 </div>
