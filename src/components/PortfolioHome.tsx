@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowRight, CheckCircle2, Copy, Mail, User, Youtube, Facebook } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Copy, Mail, User, Youtube, Facebook, ExternalLink } from 'lucide-react';
 import { SiteSettings } from '../types.js';
 import { GENUINE_WORK, SERVICES_LIST, SOCIAL_LINKS } from '../data/agencyContent.js';
 
