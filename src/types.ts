@@ -1,3 +1,11 @@
+export interface DemoSite {
+  id: string;
+  title: string;
+  category: string;
+  url: string;
+  description?: string;
+}
+
 export interface Article {
   id: string;
   title: string;
@@ -44,6 +52,7 @@ export interface SiteSettings {
   affiliateDisclosure: string;
   googleAnalyticsId?: string;
   googleSearchConsoleVerification?: string;
+  demoSites?: DemoSite[];
 }
 
 export interface UserSession {
