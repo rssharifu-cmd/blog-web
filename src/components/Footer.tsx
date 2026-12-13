@@ -8,6 +8,13 @@ interface FooterProps {
   settings: SiteSettings;
 }
 
+const LEGACY_EMAILS = [
+  'editor@netventures.online',
+  'editor@netventures.com',
+  'edit@netventure.com',
+  'hello@netventures.online'
+];
+
 export default function Footer({ navigate, settings }: FooterProps) {
   const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
     if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
@@ -17,9 +24,9 @@ export default function Footer({ navigate, settings }: FooterProps) {
   };
 
   const publicEmail =
-    settings.contactEmail && settings.contactEmail !== 'editor@netventures.online'
+    settings.contactEmail && !LEGACY_EMAILS.includes(settings.contactEmail.toLowerCase())
       ? settings.contactEmail
-      : 'hello@netventures.online';
+      : 'hello@netventure.online';
 
   return (
     <footer className="w-full bg-zinc-50 dark:bg-zinc-950 border-t border-gray-200 dark:border-zinc-900 transition-colors duration-200">
