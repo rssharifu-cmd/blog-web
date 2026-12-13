@@ -10,6 +10,13 @@ interface PortfolioHomeProps {
   setFounderImageFailed: (failed: boolean) => void;
 }
 
+const LEGACY_EMAILS = [
+  'editor@netventures.online',
+  'editor@netventures.com',
+  'edit@netventure.com',
+  'hello@netventures.online'
+];
+
 export default function PortfolioHome({
   navigate,
   settings,
@@ -19,11 +26,12 @@ export default function PortfolioHome({
   const [copiedEmail, setCopiedEmail] = useState(false);
 
   const publicEmail =
-    settings.contactEmail && settings.contactEmail !== 'editor@netventures.online'
+    settings.contactEmail && !LEGACY_EMAILS.includes(settings.contactEmail.toLowerCase())
       ? settings.contactEmail
-      : 'hello@netventures.online';
+      : 'hello@netventure.online';
 
   const founderPortraitUrl = settings.founderImageUrl || '/uploads/stefan-sharf.jpg';
+  const demoSites = Array.isArray(settings.demoSites) ? settings.demoSites : [];
 
   const handleLink = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
     if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
@@ -131,16 +139,51 @@ export default function PortfolioHome({
         </div>
       </section>
 
-      {/* 3. SMALL WORK SECTION (GENUINE EXISTING WORK ONLY) */}
+      {/* 3. WORK & LIVE DEMO SHOWCASE */}
       <section id="work" aria-labelledby="work-heading" className="scroll-mt-24 space-y-6 pt-4 border-t border-gray-200 dark:border-zinc-800">
         <div className="space-y-1">
           <p className="text-xs font-mono uppercase tracking-widest text-gold-600 dark:text-gold-500">
             Selected Work
           </p>
           <h2 id="work-heading" className="font-display font-bold text-2xl sm:text-3xl text-gray-900 dark:text-white tracking-tight">
-            Existing platforms &amp; publishing work
+            Live demos &amp; publishing work
           </h2>
         </div>
+
+        {demoSites.length > 0 && (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            {demoSites.map((demo) => (
+              <div
+                key={demo.id}
+                className="p-6 rounded-2xl border border-gold-500/30 bg-white dark:bg-zinc-950 flex flex-col justify-between space-y-4 shadow-xs"
+              >
+                <div className="space-y-2">
+                  <span className="block text-xs font-mono font-semibold text-gold-700 dark:text-gold-500 uppercase tracking-wider">
+                    {demo.category || 'Live Demo'}
+                  </span>
+                  <h3 className="font-display font-bold text-lg text-gray-900 dark:text-white">
+                    {demo.title}
+                  </h3>
+                  {demo.description && (
+                    <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
+                      {demo.description}
+                    </p>
+                  )}
+                </div>
+                <div>
+                  <a
+                    href={demo.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-gray-900 dark:text-white hover:text-gold-600 dark:hover:text-gold-500 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500 rounded-xs"
+                  >
+                    View Live Demo <ExternalLink className="h-4 w-4" />
+                  </a>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           {GENUINE_WORK.map((item) => (
