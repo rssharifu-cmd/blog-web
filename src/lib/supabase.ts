@@ -69,13 +69,14 @@ const DEFAULT_TAGS: Tag[] = [
 const DEFAULT_SETTINGS: SiteSettings = {
   siteName: 'NetVentures',
   siteDescription: 'Stefan Sharf — Founder & CEO of NetVentures. Websites, custom management apps, and local & AI search visibility for hotels and restaurants.',
-  contactEmail: 'hello@netventures.online',
+  contactEmail: 'hello@netventure.online',
   logoUrl: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=120&h=40&q=80',
   founderImageUrl: '/uploads/stefan-sharf.jpg',
   footerText: '© 2026 NetVentures · Stefan Sharf',
   affiliateDisclosure: 'Some links inside NetVentures blog articles are affiliate links, meaning we may earn a small commission at no extra cost to you.',
   googleAnalyticsId: '',
-  googleSearchConsoleVerification: ''
+  googleSearchConsoleVerification: '',
+  demoSites: []
 };
 
 const DEFAULT_ARTICLES: Article[] = [
@@ -255,13 +256,14 @@ const mapArticleToDbForUpdate = (art: Partial<ArticleInput> & { id?: string }) =
 const mapSettingsFromDb = (dbSet: any): SiteSettings => ({
   siteName: dbSet.site_name || 'NetVentures',
   siteDescription: dbSet.site_description || '',
-  contactEmail: dbSet.contact_email || '',
+  contactEmail: dbSet.contact_email || 'hello@netventure.online',
   logoUrl: dbSet.logo_url || '',
   founderImageUrl: dbSet.founder_image_url || '',
   footerText: dbSet.footer_text || '',
   affiliateDisclosure: dbSet.affiliate_disclosure || '',
   googleAnalyticsId: dbSet.google_analytics_id || '',
-  googleSearchConsoleVerification: dbSet.google_search_console_verification || ''
+  googleSearchConsoleVerification: dbSet.google_search_console_verification || '',
+  demoSites: Array.isArray(dbSet.demo_sites) ? dbSet.demo_sites : []
 });
 
 const mapSettingsToDb = (set: SiteSettings) => ({
@@ -274,7 +276,8 @@ const mapSettingsToDb = (set: SiteSettings) => ({
   footer_text: set.footerText,
   affiliate_disclosure: set.affiliateDisclosure,
   google_analytics_id: set.googleAnalyticsId || '',
-  google_search_console_verification: set.googleSearchConsoleVerification || ''
+  google_search_console_verification: set.googleSearchConsoleVerification || '',
+  demo_sites: set.demoSites || []
 });
 
 // ==========================================
@@ -664,7 +667,11 @@ export const saveSettings = async (settings: SiteSettings): Promise<boolean> => 
       const dbPayload: any = mapSettingsToDb(settings);
       // Omit founder_image_url to prevent error 42703 (column not in DB schema)
       const { founder_image_url, ...compatiblePayload } = dbPayload;
-      await supabase.from('site_settings').upsert([compatiblePayload]);
+      const { error } = await supabase.from('site_settings').upsert([compatiblePayload]);
+      if (error && (error.code === '42703' || error.code === 'PGRST204')) {
+        const { demo_sites, ...fallbackPayload } = compatiblePayload;
+        await supabase.from('site_settings').upsert([fallbackPayload]);
+      }
     } catch (err) {
       console.warn('Supabase site_settings save notice:', err);
     }
