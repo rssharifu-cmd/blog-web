@@ -1,6 +1,19 @@
-import React, { useState } from 'react';
-import { ArrowRight, CheckCircle2, Copy, Mail, User, Youtube, Facebook, ExternalLink } from 'lucide-react';
-import { SiteSettings } from '../types.js';
+import React, { useEffect, useState } from 'react';
+import {
+  ArrowRight,
+  CheckCircle2,
+  Copy,
+  ExternalLink,
+  Eye,
+  Facebook,
+  Mail,
+  Monitor,
+  Smartphone,
+  User,
+  X,
+  Youtube
+} from 'lucide-react';
+import { DemoSite, SiteSettings } from '../types.js';
 import { GENUINE_WORK, SERVICES_LIST, SOCIAL_LINKS } from '../data/agencyContent.js';
 
 interface PortfolioHomeProps {
@@ -24,6 +37,19 @@ export default function PortfolioHome({
   setFounderImageFailed
 }: PortfolioHomeProps) {
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const [activePreviewDemo, setActivePreviewDemo] = useState<DemoSite | null>(null);
+  const [previewDevice, setPreviewDevice] = useState<'desktop' | 'mobile'>('desktop');
+
+  useEffect(() => {
+    if (!activePreviewDemo) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setActivePreviewDemo(null);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [activePreviewDemo]);
 
   const publicEmail =
     settings.contactEmail && !LEGACY_EMAILS.includes(settings.contactEmail.toLowerCase())
@@ -151,33 +177,88 @@ export default function PortfolioHome({
         </div>
 
         {demoSites.length > 0 && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {demoSites.map((demo) => (
               <div
                 key={demo.id}
-                className="p-6 rounded-2xl border border-gold-500/30 bg-white dark:bg-zinc-950 flex flex-col justify-between space-y-4 shadow-xs"
+                className="p-5 rounded-2xl border border-gold-500/30 bg-white dark:bg-zinc-950 flex flex-col justify-between space-y-4 shadow-xs"
               >
-                <div className="space-y-2">
-                  <span className="block text-xs font-mono font-semibold text-gold-700 dark:text-gold-500 uppercase tracking-wider">
-                    {demo.category || 'Live Demo'}
-                  </span>
-                  <h3 className="font-display font-bold text-lg text-gray-900 dark:text-white">
-                    {demo.title}
-                  </h3>
-                  {demo.description && (
-                    <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
-                      {demo.description}
-                    </p>
-                  )}
+                <div className="space-y-3">
+                  {/* Live Embedded Mini-Browser Preview */}
+                  <div
+                    onClick={() => {
+                      setPreviewDevice('desktop');
+                      setActivePreviewDemo(demo);
+                    }}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setPreviewDevice('desktop');
+                        setActivePreviewDemo(demo);
+                      }
+                    }}
+                    className="rounded-xl border border-gray-200 dark:border-zinc-800 overflow-hidden bg-zinc-100 dark:bg-zinc-900 cursor-pointer group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500"
+                  >
+                    <div className="flex items-center justify-between px-3 py-1.5 bg-zinc-50 dark:bg-zinc-900 border-b border-gray-200 dark:border-zinc-800">
+                      <div className="flex items-center gap-1.5">
+                        <span className="w-2 h-2 rounded-full bg-rose-400" />
+                        <span className="w-2 h-2 rounded-full bg-amber-400" />
+                        <span className="w-2 h-2 rounded-full bg-emerald-400" />
+                      </div>
+                      <span className="text-[10px] font-mono text-gray-400 truncate max-w-[180px]">
+                        {demo.url.replace(/^https?:\/\//, '')}
+                      </span>
+                    </div>
+                    <div className="relative w-full h-52 overflow-hidden bg-white">
+                      <iframe
+                        src={demo.url}
+                        title={`${demo.title} preview`}
+                        loading="lazy"
+                        className="w-[200%] h-[200%] origin-top-left scale-50 pointer-events-none border-0 bg-white"
+                      />
+                      <div className="absolute inset-0 bg-zinc-950/0 group-hover:bg-zinc-950/25 transition-colors flex items-center justify-center">
+                        <span className="opacity-0 group-hover:opacity-100 transition-opacity px-3.5 py-2 rounded-xl bg-zinc-950/90 text-white text-xs font-semibold inline-flex items-center gap-1.5 shadow-md">
+                          <Eye className="h-3.5 w-3.5" /> Interactive Preview
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <span className="block text-xs font-mono font-semibold text-gold-700 dark:text-gold-500 uppercase tracking-wider">
+                      {demo.category || 'Live Demo'}
+                    </span>
+                    <h3 className="font-display font-bold text-lg text-gray-900 dark:text-white">
+                      {demo.title}
+                    </h3>
+                    {demo.description && (
+                      <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
+                        {demo.description}
+                      </p>
+                    )}
+                  </div>
                 </div>
-                <div>
+
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPreviewDevice('desktop');
+                      setActivePreviewDemo(demo);
+                    }}
+                    className="px-4 py-2 rounded-xl bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 text-xs font-semibold hover:opacity-90 transition-opacity inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Eye className="h-3.5 w-3.5" /> Preview Here
+                  </button>
                   <a
                     href={demo.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-gray-900 dark:text-white hover:text-gold-600 dark:hover:text-gold-500 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500 rounded-xs"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-gray-600 dark:text-gray-400 hover:text-gold-600 dark:hover:text-gold-500 transition-colors"
                   >
-                    View Live Demo <ExternalLink className="h-4 w-4" />
+                    Open Tab <ExternalLink className="h-3.5 w-3.5" />
                   </a>
                 </div>
               </div>
@@ -284,6 +365,92 @@ export default function PortfolioHome({
           </div>
         </div>
       </section>
+
+      {/* IN-SITE INTERACTIVE DEMO PREVIEW MODAL */}
+      {activePreviewDemo && (
+        <div
+          className="fixed inset-0 z-50 bg-zinc-950/80 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6"
+          onClick={() => setActivePreviewDemo(null)}
+        >
+          <div
+            className="w-full max-w-6xl h-[88vh] bg-white dark:bg-zinc-950 rounded-2xl border border-gray-200 dark:border-zinc-800 shadow-2xl flex flex-col overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-gray-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900">
+              <div className="min-w-0">
+                <p className="font-display font-bold text-sm sm:text-base text-gray-900 dark:text-white truncate">
+                  {activePreviewDemo.title}
+                </p>
+                <p className="text-[11px] font-mono text-gray-500 truncate">
+                  {activePreviewDemo.url}
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <div className="inline-flex rounded-xl border border-gray-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 p-0.5">
+                  <button
+                    type="button"
+                    onClick={() => setPreviewDevice('desktop')}
+                    className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors ${
+                      previewDevice === 'desktop'
+                        ? 'bg-zinc-950 dark:bg-white text-white dark:text-zinc-950'
+                        : 'text-gray-600 dark:text-gray-400'
+                    }`}
+                  >
+                    <Monitor className="h-3.5 w-3.5" />
+                    <span className="hidden sm:inline">Desktop</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPreviewDevice('mobile')}
+                    className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors ${
+                      previewDevice === 'mobile'
+                        ? 'bg-zinc-950 dark:bg-white text-white dark:text-zinc-950'
+                        : 'text-gray-600 dark:text-gray-400'
+                    }`}
+                  >
+                    <Smartphone className="h-3.5 w-3.5" />
+                    <span className="hidden sm:inline">Mobile</span>
+                  </button>
+                </div>
+
+                <a
+                  href={activePreviewDemo.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-3 py-1.5 rounded-xl border border-gray-200 dark:border-zinc-700 text-xs font-semibold text-gray-700 dark:text-gray-300 hover:border-gold-500/50 inline-flex items-center gap-1"
+                >
+                  <ExternalLink className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline">Open Tab</span>
+                </a>
+
+                <button
+                  type="button"
+                  onClick={() => setActivePreviewDemo(null)}
+                  aria-label="Close preview"
+                  className="p-2 rounded-xl bg-zinc-200/70 dark:bg-zinc-800 text-gray-700 dark:text-gray-300 hover:bg-rose-500 hover:text-white transition-colors cursor-pointer"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+
+            <div className="flex-1 bg-zinc-100 dark:bg-zinc-900 flex items-center justify-center p-2 sm:p-4 overflow-hidden">
+              <div
+                className={`h-full bg-white rounded-xl overflow-hidden shadow-lg border border-gray-200 dark:border-zinc-800 transition-all duration-200 ${
+                  previewDevice === 'mobile' ? 'w-[390px] max-w-full' : 'w-full'
+                }`}
+              >
+                <iframe
+                  src={activePreviewDemo.url}
+                  title={activePreviewDemo.title}
+                  className="w-full h-full border-0 bg-white"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
